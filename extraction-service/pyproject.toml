@@ -1,0 +1,22 @@
+[project]
+name = "extraction-service"
+version = "0.1.0"
+description = "Sandbox + format-aware archive extraction stage of project-code-auditor"
+requires-python = ">=3.10"
+dependencies = [
+    "rarfile>=4.1",
+    "py7zr>=0.21",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

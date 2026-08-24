@@ -1,0 +1,36 @@
+services:
+  compiler:
+    build:
+      context: ./docker/compiler
+    image: context-engine-compiler:latest
+    profiles: ["build-only"]
+    command: ["true"]
+
+  app:
+    build:
+      context: .
+    image: context-engine-app:latest
+    ports:
+      - "8765:8765"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+      - NIM_MODEL=${NIM_MODEL:-meta/llama-3.1-70b-instruct}
+      - NIM_BASE_URL=${NIM_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      - CE_COMPILER_IMAGE=context-engine-compiler:latest
+      - CE_CONTEXT_TOKEN_BUDGET=${CE_CONTEXT_TOKEN_BUDGET:-190000}
+      - CE_DATA_DIR=/app/src/data
+      - CE_COMPILE_TMP_DIR=/tmp/context-engine-compile
+    volumes:
+      - uploaded_docs:/app/src/uploaded_docs
+      - db_data:/app/src/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Bind-mounted at the SAME absolute host path on both sides — see
+      # compiler_service.py's comment on CE_COMPILE_TMP_DIR for why this
+      # must be a real host path, not a named volume, for
+      # Docker-outside-of-Docker sibling `docker run -v` calls to work.
+      - /tmp/context-engine-compile:/tmp/context-engine-compile
+    restart: unless-stopped
+
+volumes:
+  uploaded_docs:
+  db_data:

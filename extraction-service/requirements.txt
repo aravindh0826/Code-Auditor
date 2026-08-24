@@ -1,0 +1,4 @@
+rarfile>=4.1
+py7zr>=0.21
+pytest>=8.0
+pytest-cov>=5.0

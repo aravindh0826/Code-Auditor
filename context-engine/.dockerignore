@@ -1,0 +1,9 @@
+src/uploaded_docs/
+src/docs_index.db
+src/code_index.db
+src/docs_cache.db
+src/data/
+src/__pycache__/
+**/__pycache__/
+*.pyc
+.vscode/

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Auditor — Master Project Reference</title>
+<style>
+  :root{
+    --bg:#0a0e14; --bg-elev:#10151f; --bg-elev-2:#161d2b; --bg-elev-3:#1b2333;
+    --border:#212a3b; --border-strong:#2c3750;
+    --text:#e6eaf2; --text-dim:#95a0b5; --text-faint:#5b6478;
+    --teal:#2fd6b0; --teal-dim:#12594a;
+    --amber:#f0a83c; --amber-dim:#5c3d10;
+    --blue:#5b9de8; --blue-dim:#123157;
+    --purple:#b09bfa; --purple-dim:#332259;
+    --coral:#e8735a; --coral-dim:#4d2115;
+    --red:#ef5b5b; --red-dim:#4a1616;
+    --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.65; font-size:16px;}
+  a{color:var(--teal); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono); background:var(--bg-elev-2); border:1px solid var(--border); border-radius:4px; padding:0.1em 0.4em; font-size:0.88em; color:var(--teal);}
+  ::selection{background:var(--teal-dim); color:var(--text);}
+
+  .layout{display:flex; max-width:1320px; margin:0 auto;}
+  .sidebar{width:270px; flex-shrink:0; position:sticky; top:0; height:100vh; overflow-y:auto; padding:32px 20px; border-right:1px solid var(--border);}
+  .sidebar-brand{font-family:var(--mono); font-size:13px; color:var(--text-faint); margin-bottom:24px; letter-spacing:0.02em;}
+  .sidebar-brand b{color:var(--teal);}
+  .sidebar nav a{display:block; font-size:13.5px; color:var(--text-dim); padding:6px 10px; border-radius:6px; font-family:var(--mono); border-left:2px solid transparent; margin-bottom:2px;}
+  .sidebar nav a:hover{color:var(--text); text-decoration:none; background:var(--bg-elev);}
+  .sidebar nav a.top{color:var(--text); font-weight:600; margin-top:16px;}
+  .sidebar nav a.top:first-child{margin-top:0;}
+
+  .main{flex:1; min-width:0; padding:48px 56px 120px;}
+  .hero{margin-bottom:64px;}
+  .hero .eyebrow{font-family:var(--mono); color:var(--teal); font-size:13px; letter-spacing:0.06em;}
+  .hero h1{font-size:38px; margin:14px 0 12px; letter-spacing:-0.01em;}
+  .hero p{color:var(--text-dim); font-size:17px; max-width:680px;}
+  .hero .meta{display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;}
+
+  section{margin-bottom:72px; scroll-margin-top:24px;}
+  .eyebrow{font-family:var(--mono); font-size:12.5px; color:var(--text-faint); margin-bottom:8px;}
+  h2{font-size:26px; margin:0 0 6px; letter-spacing:-0.01em;}
+  h3{font-size:18px; margin:32px 0 10px; color:var(--text);}
+  h4{font-size:15px; margin:20px 0 8px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em; font-weight:600;}
+  p{color:var(--text-dim); margin:10px 0;}
+  p strong, li strong{color:var(--text); font-weight:600;}
+  .lede{color:var(--text-dim); font-size:16px; margin-top:2px; max-width:740px;}
+  ul, ol{color:var(--text-dim); padding-left:22px;}
+  li{margin-bottom:6px;}
+
+  .definition{background:var(--bg-elev); border:1px solid var(--border); border-left:3px solid var(--teal); border-radius:6px; padding:18px 20px; margin:20px 0;}
+  .definition .term{font-family:var(--mono); color:var(--teal); font-size:13px; letter-spacing:0.03em; margin-bottom:6px;}
+  .definition p{margin:0; color:var(--text);}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0;}
+  .grid-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin:18px 0;}
+  .card{background:var(--bg-elev); border:1px solid var(--border); border-radius:8px; padding:18px 20px;}
+  .card h4{margin-top:0;}
+  .card.accent-teal{border-left:3px solid var(--teal);}
+  .card.accent-amber{border-left:3px solid var(--amber);}
+  .card.accent-blue{border-left:3px solid var(--blue);}
+  .card.accent-coral{border-left:3px solid var(--coral);}
+  .card.accent-purple{border-left:3px solid var(--purple);}
+  .card.accent-red{border-left:3px solid var(--red);}
+
+  .win{background:var(--bg-elev); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin:22px 0;}
+  .win-bar{display:flex; align-items:center; gap:8px; padding:9px 14px; background:var(--bg-elev-2); border-bottom:1px solid var(--border);}
+  .win-dot{width:10px; height:10px; border-radius:50%;}
+  .win-bar .path{margin-left:8px; font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+  .win-body{padding:22px 24px; overflow-x:auto;}
+  .win-body.tight{padding:20px 10px;}
+  .win-body pre{margin:0; font-family:var(--mono); font-size:13.5px; color:var(--text); white-space:pre-wrap; word-break:break-word;}
+
+  table{width:100%; border-collapse:collapse; margin:18px 0; font-size:14.5px;}
+  th{text-align:left; color:var(--text-faint); font-family:var(--mono); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:0.03em; padding:10px 14px; border-bottom:1px solid var(--border-strong);}
+  td{padding:11px 14px; border-bottom:1px solid var(--border); color:var(--text-dim); vertical-align:top;}
+  td.mono, th.mono{font-family:var(--mono); font-size:13px;}
+  td strong{color:var(--text);}
+  tr:hover td{background:var(--bg-elev);}
+
+  .tier{display:flex; gap:18px; margin:18px 0; padding:20px; background:var(--bg-elev); border:1px solid var(--border); border-radius:8px; align-items:flex-start;}
+  .tier .num{font-family:var(--mono); font-size:22px; font-weight:700; width:52px; flex-shrink:0; text-align:center; border-radius:8px; padding:8px 0; height:fit-content;}
+  .tier.t1 .num{color:var(--teal); background:var(--teal-dim);}
+  .tier.t2 .num{color:var(--amber); background:var(--amber-dim);}
+  .tier.t3 .num{color:var(--coral); background:var(--coral-dim);}
+  .tier.t4 .num{color:var(--purple); background:var(--purple-dim);}
+  .tier .body h4{margin:0 0 4px; text-transform:none; letter-spacing:0; font-size:16px; color:var(--text);}
+  .tier .tag{display:inline-block; font-family:var(--mono); font-size:11px; padding:2px 8px; border-radius:10px; margin-left:8px; vertical-align:middle;}
+  .tier.t1 .tag{background:var(--teal-dim); color:var(--teal);}
+  .tier.t2 .tag{background:var(--amber-dim); color:var(--amber);}
+  .tier.t3 .tag{background:var(--coral-dim); color:var(--coral);}
+  .tier.t4 .tag{background:var(--purple-dim); color:var(--purple);}
+
+  .badge{display:inline-block; font-family:var(--mono); font-size:11.5px; padding:2px 9px; border-radius:10px; background:var(--bg-elev-2); border:1px solid var(--border-strong); color:var(--text-dim); margin-right:6px;}
+  .badge.ok{border-color:var(--teal-dim); color:var(--teal);}
+  .badge.warn{border-color:var(--amber-dim); color:var(--amber);}
+  .badge.bad{border-color:var(--red-dim); color:var(--red);}
+
+  .legend{display:flex; gap:20px; flex-wrap:wrap; margin-top:14px; font-size:13px; color:var(--text-dim); font-family:var(--mono);}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend i{width:9px; height:9px; border-radius:50%; display:inline-block;}
+
+  .quote{border-left:3px solid var(--border-strong); padding-left:16px; color:var(--text-faint); font-style:italic; margin:18px 0;}
+
+  .runbook{border:1px solid var(--border); border-radius:10px; margin:20px 0; overflow:hidden;}
+  .runbook-head{display:flex; align-items:center; gap:12px; padding:16px 20px; background:var(--bg-elev-2); border-bottom:1px solid var(--border);}
+  .runbook-head .sym{font-family:var(--mono); font-size:20px; width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .runbook-head h4{margin:0; text-transform:none; letter-spacing:0; font-size:16px; color:var(--text);}
+  .runbook-body{padding:18px 20px;}
+  .runbook-body .label{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-faint); margin-bottom:4px; margin-top:16px;}
+  .runbook-body .label:first-child{margin-top:0;}
+
+  .steps{counter-reset:step; list-style:none; padding-left:0; margin:18px 0;}
+  .steps li{counter-increment:step; position:relative; padding:14px 0 14px 42px; border-bottom:1px solid var(--border);}
+  .steps li:last-child{border-bottom:none;}
+  .steps li::before{content:counter(step); position:absolute; left:0; top:12px; width:26px; height:26px; border-radius:50%; background:var(--bg-elev-3); border:1px solid var(--border-strong); color:var(--teal); font-family:var(--mono); font-size:12.5px; display:flex; align-items:center; justify-content:center;}
+  .steps li strong{display:block; color:var(--text); margin-bottom:3px;}
+
+  .rule-list{list-style:none; padding-left:0;}
+  .rule-list li{padding:14px 18px; margin-bottom:10px; background:var(--bg-elev); border:1px solid var(--border); border-radius:8px; color:var(--text-dim);}
+  .rule-list li b{color:var(--teal); font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.04em; display:block; margin-bottom:4px;}
+
+  footer{border-top:1px solid var(--border); padding:32px 56px; color:var(--text-faint); font-family:var(--mono); font-size:12.5px; text-align:center;}
+
+  @media (max-width:900px){
+    .sidebar{display:none;}
+    .main{padding:32px 22px;}
+    .grid-2, .grid-3{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">🧠 <b>code-auditor</b>/master.md</div>
+    <nav>
+      <a class="top" href="#overview">Overview</a>
+      <a href="#overview">What it does</a>
+      <a href="#stack">Tech stack</a>
+
+      <a class="top" href="#architecture">01 · Architecture</a>
+      <a href="#sandbox">Sandbox</a>
+      <a href="#extraction">Extraction</a>
+      <a href="#indexing">Indexing</a>
+      <a href="#retrieval">Retrieval &amp; fallback ladder</a>
+      <a href="#dataformats">Data format at every step</a>
+      <a href="#toon">TOON</a>
+
+      <a class="top" href="#principles">02 · Design principles</a>
+      <a href="#rules">Governing rules</a>
+
+      <a class="top" href="#deployment">03 · Deployment workflow</a>
+      <a href="#deploy-steps">Setup, step by step</a>
+      <a href="#deploy-config">Configuration model</a>
+
+      <a class="top" href="#runbook">04 · Troubleshooting runbook</a>
+      <a href="#issue-env">Env var not visible</a>
+      <a href="#issue-image">Missing compiler image</a>
+      <a href="#issue-disk">Disk space</a>
+      <a href="#issue-port">Port conflict</a>
+
+      <a class="top" href="#lessons">05 · Lessons learned</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <div class="hero">
+      <div class="eyebrow">// project-code-auditor / master reference</div>
+      <h1>Code Auditor</h1>
+      <p>An agentic system that takes a compressed codebase, understands it structurally, and answers questions about it — built end-to-end during an internship at <strong>Dopove</strong>: architecture, retrieval design, and production deployment. This document merges the project overview with the full pipeline walkthrough into a single reference.</p>
+      <div class="meta">
+        <span class="badge ok">agentic retrieval</span>
+        <span class="badge ok">tree-sitter indexing</span>
+        <span class="badge ok">TOON context format</span>
+        <span class="badge warn">Docker + AWS EC2</span>
+        <span class="badge">NVIDIA NIM inference</span>
+      </div>
+    </div>
+
+    <!-- ============ OVERVIEW ============ -->
+    <section id="overview">
+      <div class="eyebrow">// 00 — overview</div>
+      <h2>What Code Auditor does</h2>
+      <p class="lede">A user drops in a compressed codebase — zip, tar.gz, rar, 7z, even a jar or apk. The system sandboxes it, extracts it in a format-aware way, builds a structural index with tree-sitter, and hands an LLM agent a small set of exact-match tools instead of a wall of raw source. The agent decides for itself what to look up, one precise call at a time, and answers the user's question citing real, retrieved code.</p>
+
+      <div class="grid-3">
+        <div class="card accent-teal">
+          <h4>Input</h4>
+          <p>Any compressed archive containing a codebase, uploaded once through the web frontend.</p>
+        </div>
+        <div class="card accent-blue">
+          <h4>Processing</h4>
+          <p>Sandbox → format-aware extraction → tree-sitter indexing → repo map → agentic retrieval loop.</p>
+        </div>
+        <div class="card accent-purple">
+          <h4>Output</h4>
+          <p>Natural-language answers to code questions, grounded in exact retrieved lines — not a guess.</p>
+        </div>
+      </div>
+
+      <h3 id="stack">Tech stack</h3>
+      <table>
+        <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Backend / agent loop</strong></td><td class="mono">Python, Flask</td><td>Lightweight web layer around the agent + tool-calling loop.</td></tr>
+          <tr><td><strong>Inference</strong></td><td class="mono">NVIDIA NIM (OpenAI-compatible API)</td><td>Hosted LLM inference for the agent's reasoning and tool-calling.</td></tr>
+          <tr><td><strong>Parsing</strong></td><td class="mono">tree-sitter</td><td>Real ASTs per file, language-agnostic grammars, fast incremental parsing.</td></tr>
+          <tr><td><strong>Index storage</strong></td><td class="mono">SQLite / KV store</td><td>Fast symbol and path lookups for tool calls like <code>find_definition</code>.</td></tr>
+          <tr><td><strong>Context format</strong></td><td class="mono">TOON</td><td>~30–50% fewer tokens than JSON for the repo map and tool-query results.</td></tr>
+          <tr><td><strong>Sandboxed execution</strong></td><td class="mono">Docker (sibling containers)</td><td>Runs untrusted/compiled code in short-lived, isolated containers.</td></tr>
+          <tr><td><strong>Deployment</strong></td><td class="mono">AWS EC2 (Ubuntu) + Docker Compose</td><td>Single-instance deployment with an Elastic IP for a stable public address.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ ARCHITECTURE ============ -->
+    <section id="architecture">
+      <div class="eyebrow">// 01 — how a request moves through the system</div>
+      <h2>Architecture: from archive to answer</h2>
+      <p class="lede">Six stages, most of them a single pass. The user uploads once; everything below runs before the model ever sees a line of code, except the retrieval tools, which run per question.</p>
+
+      <div class="win">
+        <div class="win-bar"><span class="win-dot" style="background:var(--red)"></span><span class="win-dot" style="background:var(--amber)"></span><span class="win-dot" style="background:var(--teal)"></span><span class="path">pipeline/overview.svg</span></div>
+        <div class="win-body tight">
+          <svg width="100%" viewBox="0 0 980 300" role="img" aria-label="Full pipeline: upload, sandbox, format dispatch into ZIP TAR RAR, converge to normalized file tree, index, then agentic retrieval loop">
+            <defs>
+              <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5b6478" stroke-width="1.6"/></marker>
+            </defs>
+            <rect x="10" y="118" width="110" height="46" rx="8" fill="#161d2b" stroke="#2c3750"/>
+            <text x="65" y="141" text-anchor="middle" dominant-baseline="central" fill="#e6eaf2" font-family="SFMono-Regular,monospace" font-size="12.5">Upload</text>
+            <line x1="120" y1="141" x2="150" y2="141" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <rect x="150" y="110" width="120" height="62" rx="8" fill="#1b2333" stroke="#2fd6b0"/>
+            <text x="210" y="135" text-anchor="middle" dominant-baseline="central" fill="#2fd6b0" font-family="SFMono-Regular,monospace" font-size="12.5" font-weight="600">Sandbox</text>
+            <text x="210" y="153" text-anchor="middle" dominant-baseline="central" fill="#95a0b5" font-family="SFMono-Regular,monospace" font-size="10.5">safety checks</text>
+            <line x1="270" y1="141" x2="300" y2="141" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <text x="345" y="70" text-anchor="middle" fill="#95a0b5" font-family="SFMono-Regular,monospace" font-size="11">format dispatch</text>
+            <path d="M300 141 L320 141 L320 60 L390 60" fill="none" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <path d="M300 141 L390 141" fill="none" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <path d="M300 141 L320 141 L320 222 L390 222" fill="none" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <rect x="390" y="36" width="100" height="48" rx="8" fill="#161d2b" stroke="#2c3750"/>
+            <text x="440" y="54" text-anchor="middle" dominant-baseline="central" fill="#e6eaf2" font-family="SFMono-Regular,monospace" font-size="12">ZIP/JAR</text>
+            <text x="440" y="70" text-anchor="middle" dominant-baseline="central" fill="#95a0b5" font-family="SFMono-Regular,monospace" font-size="10">selective</text>
+            <rect x="390" y="117" width="100" height="48" rx="8" fill="#161d2b" stroke="#2c3750"/>
+            <text x="440" y="135" text-anchor="middle" dominant-baseline="central" fill="#e6eaf2" font-family="SFMono-Regular,monospace" font-size="12">TAR/.gz</text>
+            <text x="440" y="151" text-anchor="middle" dominant-baseline="central" fill="#95a0b5" font-family="SFMono-Regular,monospace" font-size="10">streamed</text>
+            <rect x="390" y="198" width="100" height="48" rx="8" fill="#161d2b" stroke="#2c3750"/>
+            <text x="440" y="216" text-anchor="middle" dominant-baseline="central" fill="#e6eaf2" font-family="SFMono-Regular,monospace" font-size="12">RAR/7z</text>
+            <text x="440" y="232" text-anchor="middle" dominant-baseline="central" fill="#95a0b5" font-family="SFMono-Regular,monospace" font-size="10">extract-prune</text>
+            <path d="M490 60 L520 60 L520 141 L555 141" fill="none" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <path d="M490 141 L555 141" fill="none" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <path d="M490 222 L520 222 L520 141 L555 141" fill="none" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <rect x="555" y="112" width="130" height="58" rx="8" fill="#123157" stroke="#5b9de8"/>
+            <text x="620" y="134" text-anchor="middle" dominant-baseline="central" fill="#5b9de8" font-family="SFMono-Regular,monospace" font-size="12" font-weight="600">Normalized</text>
+            <text x="620" y="150" text-anchor="middle" dominant-baseline="central" fill="#8fb6ec" font-family="SFMono-Regular,monospace" font-size="10.5">file tree</text>
+            <line x1="685" y1="141" x2="715" y2="141" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <rect x="715" y="105" width="120" height="72" rx="8" fill="#332259" stroke="#b09bfa"/>
+            <text x="775" y="130" text-anchor="middle" dominant-baseline="central" fill="#b09bfa" font-family="SFMono-Regular,monospace" font-size="12.5" font-weight="600">Indexing</text>
+            <text x="775" y="147" text-anchor="middle" dominant-baseline="central" fill="#c9baf8" font-family="SFMono-Regular,monospace" font-size="10">index +</text>
+            <text x="775" y="161" text-anchor="middle" dominant-baseline="central" fill="#c9baf8" font-family="SFMono-Regular,monospace" font-size="10">repo map</text>
+            <line x1="835" y1="141" x2="865" y2="141" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a1)"/>
+            <rect x="865" y="105" width="105" height="72" rx="8" fill="#12594a" stroke="#2fd6b0"/>
+            <text x="917" y="130" text-anchor="middle" dominant-baseline="central" fill="#2fd6b0" font-family="SFMono-Regular,monospace" font-size="12.5" font-weight="600">Retrieval</text>
+            <text x="917" y="147" text-anchor="middle" dominant-baseline="central" fill="#9debcf" font-family="SFMono-Regular,monospace" font-size="10">agentic</text>
+            <text x="917" y="161" text-anchor="middle" dominant-baseline="central" fill="#9debcf" font-family="SFMono-Regular,monospace" font-size="10">loop</text>
+          </svg>
+          <div class="legend">
+            <span><i style="background:#2fd6b0"></i>Safety / retrieval</span>
+            <span><i style="background:#5b9de8"></i>Normalized output</span>
+            <span><i style="background:#b09bfa"></i>Aggregation</span>
+            <span><i style="background:#95a0b5"></i>Format-specific extraction</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SANDBOX -->
+      <h3 id="sandbox">Sandbox</h3>
+      <p>Every uploaded archive passes through a sandbox before a single byte gets decompressed — an isolated environment running under hard resource limits (capped memory, capped CPU time, no network access, no write access outside a scratch directory) so a maliciously crafted file can't affect anything beyond that one contained job.</p>
+      <div class="grid-2">
+        <div class="card accent-teal">
+          <h4>Zip-bomb detection</h4>
+          <p>A suspicious ratio between an archive's declared compressed and uncompressed size — a few KB claiming to unpack into gigabytes — is rejected before touching the data.</p>
+        </div>
+        <div class="card accent-teal">
+          <h4>Hard size / file-count caps</h4>
+          <p>Absolute ceilings on total decompressed size and entry count, independent of the ratio check, to catch "honestly" compressed archives that would still exhaust disk or memory.</p>
+        </div>
+        <div class="card accent-amber">
+          <h4>Path traversal ("zip slip")</h4>
+          <p>Every entry's resolved path is checked to stay inside the sandbox's scratch folder before being written to disk, rejecting <code>../</code>-style escapes.</p>
+        </div>
+        <div class="card accent-amber">
+          <h4>Incremental abort mid-stream</h4>
+          <p>For solid-compressed formats (RAR/7z), the sandbox streams decompression with a running byte counter and aborts the moment a threshold is crossed, rather than decompressing fully first.</p>
+        </div>
+      </div>
+      <p>Only after all four checks succeed does the archive get handed to the format dispatcher. The sandbox cares purely about whether it's <em>safe to open</em>, not what's inside it.</p>
+
+      <!-- EXTRACTION -->
+      <h3 id="extraction">Extraction</h3>
+      <p>Extraction turns an archive's compressed byte stream into a clean, normalized file tree on disk. It's handled by a <strong>format-aware dispatcher</strong> rather than one universal method, because ZIP, TAR, and RAR/7z reward completely different strategies. A single "extract everything, then filter" approach would throw away ZIP's ability to selectively read entries without decompressing them at all — so the dispatcher keeps one output interface but lets each format use its fastest safe strategy internally.</p>
+
+      <h4>ZIP / JAR / APK — selective extraction via the central directory</h4>
+      <p>ZIP stores a central directory — an index at the end of the file listing every entry's name, offset, and size, readable without decompressing anything. The dispatcher reads it first, filters out <code>node_modules/</code>, <code>.git/</code>, binaries, and vendor folders <strong>before</strong> decompressing, then only decompresses what survives. This is the fastest path — no time spent decompressing files that get discarded.</p>
+
+      <h4>TAR / .tar.gz / .tar.bz2 — sequential streaming, no index</h4>
+      <p>TAR has no central directory: a linear stream of entries, header immediately followed by data, no way to jump ahead. The dispatcher streams through entry by entry, deciding keep-or-discard on the spot, and never buffers the whole archive in memory. TAR still decompresses everything (no selective-skip like ZIP), but streaming keeps memory bounded regardless of archive size.</p>
+
+      <h4>RAR / 7z — solid compression, extract-then-prune</h4>
+      <p>These formats often use solid compression — multiple files compressed together sharing one dictionary — which gives a better ratio than ZIP but means decompressing file #40 requires walking decoder state from files #1–39 first. Both formats still carry cheap-to-read per-file headers (RAR's <code>FILE_HEAD</code> chain, RAR5's Quick Open locator), so enumeration is cheap — the expense is purely in selective decompression, which solid mode blocks. The dispatcher <strong>enumerates</strong> via headers, <strong>extracts</strong> fully or per-solid-block where boundaries are known, then <strong>prunes</strong> unwanted files afterward. This is the most expensive path, which is exactly why it gets its own branch instead of being forced into ZIP's or TAR's logic.</p>
+
+      <h4>Convergence — one output, three paths</h4>
+      <p>Regardless of strategy, all three converge on the same output shape: a normalized <strong>file tree</strong> on disk plus an <strong>ExtractionReport</strong> (kept/dropped files, sizes, warnings). Everything downstream only ever sees this normalized structure and has no idea which path produced it.</p>
+
+      <!-- INDEXING -->
+      <h3 id="indexing">Indexing</h3>
+      <p>Indexing is the one-time (or hash-gated incremental) pass that turns a file tree into structures the agent can query instantly, so every later question is a lookup rather than a re-scan.</p>
+
+      <div class="definition">
+        <div class="term">definition · tree-sitter</div>
+        <p>An incremental parsing library that builds a real syntax tree (AST) for a source file using a grammar specific to that language, rather than guessing structure from regex or line-splitting. It's language-agnostic and doesn't require a full compiler front-end per language, and it correctly handles multi-line signatures, decorators, nested classes, and generics that break naive regex matching.</p>
+      </div>
+
+      <p>One parse pass yields two artifacts built for two different consumers:</p>
+      <div class="grid-2">
+        <div class="card accent-blue">
+          <h4>Full index — large, storage-resident</h4>
+          <p><strong>Name index</strong>: <code>path → metadata</code> for path/glob lookups.<br><strong>Content inverted index</strong>: <code>symbol_name → [(file, line, type)]</code> for exact "where is X defined" lookups. Lives in storage, only touched by tool calls.</p>
+        </div>
+        <div class="card accent-purple">
+          <h4>Repo map — small, context-resident</h4>
+          <p>A compact rollup: file tree shape, top-level symbols only, a coarse file-level import graph. Deliberately lossy and small enough to sit in the model's context on every turn — a permanent table of contents.</p>
+        </div>
+      </div>
+
+      <p>The index is organized per-folder, nested like Git's tree objects, with each folder's subtree hashed. On a re-run, folders whose hash still matches are skipped entirely — only changed folders get re-walked, which is what makes re-indexing near-instant after the first pass. The pipeline always walks the full tree (cheap) but only builds content-index entries for folders containing recognized source extensions; non-code folders like <code>docs/</code> still appear in the name index and repo map structure, just without tree-sitter running on them.</p>
+
+      <p><strong>What's parallel vs sequential:</strong> the directory walk/hash check, writing the index, assembling the repo map, and updating hashes are all sequential — each is a hard data dependency on the previous step. Parsing changed files with tree-sitter is the one genuinely parallel stage, since each file's parse is fully independent and fans out across worker threads bounded only by pool size.</p>
+
+      <!-- RETRIEVAL -->
+      <h3 id="retrieval">Retrieval: the agentic loop and its fallback ladder</h3>
+      <p>This is the stage that runs per user question. It has one default method and a three-tier fallback ladder beneath it — deliberately not a jump straight to generic vector RAG.</p>
+
+      <div class="tier t1">
+        <div class="num">01</div>
+        <div class="body">
+          <h4>Agentic lazy retrieval <span class="tag">default</span></h4>
+          <p>The repo map sits in context on every turn. Instead of stuffing the whole repository into context, the model is given a small set of tools and decides for itself what to pull, one exact lookup at a time: <code>grep(pattern)</code>, <code>read_file(path, lines)</code>, <code>find_definition(symbol)</code>, <code>find_callers(symbol)</code>. <strong>Lazy</strong> because nothing is retrieved until asked for; <strong>agentic</strong> because the model, not a fixed pipeline, decides relevance. A tool call against a structural index is an exact match — deterministic and reproducible — versus vector similarity, which is a guess.</p>
+        </div>
+      </div>
+
+      <div class="definition">
+        <div class="term">definition · grep</div>
+        <p>Global regular expression print — a text-search utility that scans input line by line and prints matches against a literal string or regex pattern. It's deterministic (same pattern, same repo, same result every time) and needs no pre-built index to function, so it can run directly over the raw file tree when nothing else is available.</p>
+      </div>
+
+      <div class="win">
+        <div class="win-bar"><span class="win-dot" style="background:var(--red)"></span><span class="win-dot" style="background:var(--amber)"></span><span class="win-dot" style="background:var(--teal)"></span><span class="path">pipeline/fallback.ladder.svg</span></div>
+        <div class="win-body tight">
+          <svg width="100%" viewBox="0 0 680 470" role="img" aria-label="Fallback ladder: tier 1 agentic lazy retrieval default, falls to tier 2 regex heuristic extraction on parser failure, falls to tier 3 pure grep and file tree on budget exceeded, falls to tier 4 cached vector embeddings only for fuzzy questions as last resort">
+            <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5b6478" stroke-width="1.6"/></marker></defs>
+            <line x1="340" y1="84" x2="340" y2="106" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a3)"/>
+            <text x="356" y="95" fill="#95a0b5" font-family="SFMono-Regular,monospace" font-size="10.5">parser fails / no grammar</text>
+            <line x1="340" y1="194" x2="340" y2="216" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a3)"/>
+            <text x="356" y="205" fill="#95a0b5" font-family="SFMono-Regular,monospace" font-size="10.5">time / memory budget exceeded</text>
+            <line x1="340" y1="304" x2="340" y2="326" stroke="#5b6478" stroke-width="1.4" marker-end="url(#a3)"/>
+            <text x="356" y="315" fill="#95a0b5" font-family="SFMono-Regular,monospace" font-size="10.5">fuzzy question, opt-in only</text>
+            <rect x="90" y="30" width="500" height="54" rx="8" fill="#12594a" stroke="#2fd6b0"/>
+            <text x="115" y="57" dominant-baseline="central" fill="#2fd6b0" font-family="SFMono-Regular,monospace" font-size="13" font-weight="600">Tier 1 — Agentic lazy retrieval</text>
+            <text x="590" y="57" text-anchor="end" dominant-baseline="central" fill="#9debcf" font-family="SFMono-Regular,monospace" font-size="11">repo map + tools</text>
+            <rect x="90" y="140" width="500" height="54" rx="8" fill="#5c3d10" stroke="#f0a83c"/>
+            <text x="115" y="167" dominant-baseline="central" fill="#f0a83c" font-family="SFMono-Regular,monospace" font-size="13" font-weight="600">Tier 2 — Regex / heuristic extraction</text>
+            <text x="590" y="167" text-anchor="end" dominant-baseline="central" fill="#f6c988" font-family="SFMono-Regular,monospace" font-size="11">per-file, per-language</text>
+            <rect x="90" y="250" width="500" height="54" rx="8" fill="#4d2115" stroke="#e8735a"/>
+            <text x="115" y="277" dominant-baseline="central" fill="#e8735a" font-family="SFMono-Regular,monospace" font-size="13" font-weight="600">Tier 3 — Pure file tree + grep</text>
+            <text x="590" y="277" text-anchor="end" dominant-baseline="central" fill="#f0a693" font-family="SFMono-Regular,monospace" font-size="11">no index at all</text>
+            <rect x="90" y="360" width="500" height="54" rx="8" fill="#332259" stroke="#b09bfa"/>
+            <text x="115" y="387" dominant-baseline="central" fill="#b09bfa" font-family="SFMono-Regular,monospace" font-size="13" font-weight="600">Tier 4 — Cached vector embeddings</text>
+            <text x="590" y="387" text-anchor="end" dominant-baseline="central" fill="#cbb9fb" font-family="SFMono-Regular,monospace" font-size="11">last resort only</text>
+            <text x="340" y="440" text-anchor="middle" fill="#5b6478" font-family="SFMono-Regular,monospace" font-size="11">degradation is per-subtree — one broken file never demotes the whole repo</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="tier t2">
+        <div class="num">02</div>
+        <div class="body"><h4>Regex / heuristic extraction <span class="tag">fallback</span></h4>
+        <p><strong>Triggers when:</strong> tree-sitter has no grammar for a language, or a file fails to parse. Pattern-matches <code>function</code>/<code>class</code>/<code>def</code>-style declarations instead of a real AST — misses overloads, decorators, macros, but keeps the file visible with a usable index entry.</p></div>
+      </div>
+      <div class="tier t3">
+        <div class="num">03</div>
+        <div class="body"><h4>Pure file tree + grep <span class="tag">fallback</span></h4>
+        <p><strong>Triggers when:</strong> even regex extraction isn't worth it — budget blown, generated code, vendored assets. The model explores the raw tree directly with <code>grep</code>/<code>read_file</code> — slower per-query, but still exact-match and deterministic.</p></div>
+      </div>
+      <div class="tier t4">
+        <div class="num">04</div>
+        <div class="body"><h4>Cached vector embeddings <span class="tag">last resort</span></h4>
+        <p><strong>Triggers when:</strong> a question is genuinely fuzzy and natural-language, something exact tools can't resolve. Generated lazily and cached — the only tier that trades determinism for a similarity guess, kept deliberately narrow because vector-only retrieval can't represent exact call graphs and naive chunking breaks functions apart.</p></div>
+      </div>
+
+      <p class="quote">The rule that holds the ladder together: a parser failure gets a less-precise but still-exact fallback, never a fuzzy one. Fuzziness is only acceptable when the question itself is fuzzy.</p>
+
+      <!-- DATA FORMATS -->
+      <h3 id="dataformats">Data format at every step</h3>
+      <p>The same underlying codebase changes shape repeatedly as it moves through the pipeline. Knowing what shape it's in at each point is what makes it obvious where a format like TOON belongs, and where it doesn't.</p>
+      <table>
+        <thead><tr><th>Stage</th><th>Data shape</th><th class="mono">Format</th><th>Consumer</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Upload</strong></td><td>Compressed binary blob</td><td class="mono">.zip / .rar / .7z / .tar.gz</td><td>Sandbox</td></tr>
+          <tr><td><strong>Sandbox</strong></td><td>Same binary + a safety report</td><td class="mono">binary + in-memory struct</td><td>Format dispatcher</td></tr>
+          <tr><td><strong>Extraction</strong></td><td>Normalized file tree + ExtractionReport</td><td class="mono">plain files + JSON-like struct</td><td>Indexer</td></tr>
+          <tr><td><strong>Parsing</strong></td><td>Per-file syntax tree, transient</td><td class="mono">tree-sitter AST (in-memory)</td><td>Indexer</td></tr>
+          <tr><td><strong>Full index</strong></td><td>Symbol rows and path rows</td><td class="mono">SQLite / KV store (on disk)</td><td>Tool calls</td></tr>
+          <tr><td><strong>Repo map</strong></td><td>Compact structural rollup, cached</td><td class="mono"><strong>TOON</strong> (text)</td><td>Model context, every turn</td></tr>
+          <tr><td><strong>Tool query results</strong></td><td>Rows from a single lookup</td><td class="mono"><strong>TOON</strong> (text)</td><td>Model context, per tool call</td></tr>
+          <tr><td><strong>Model response</strong></td><td>Natural language, citing retrieved code</td><td class="mono">plain text</td><td>User</td></tr>
+        </tbody>
+      </table>
+      <p>Everything up through the full index is <strong>storage-shaped</strong> — optimized for the machine. Only the repo map and tool results are <strong>context-shaped</strong> — optimized for a model reading inside a token-limited window. That's exactly the boundary TOON sits at.</p>
+
+      <!-- TOON -->
+      <h3 id="toon">TOON</h3>
+      <div class="definition">
+        <div class="term">definition · TOON</div>
+        <p>Token-Oriented Object Notation — a compact, lossless, human-readable encoding of the same data model as JSON, purpose-built to minimize token count. YAML-style indentation for nested objects, CSV-style tabular layout for uniform arrays — field names declared once instead of repeated per row.</p>
+      </div>
+      <p>Both places TOON is used — the repo map and tool query results — are uniform arrays of near-identical rows (symbol name, file, line, type), exactly the shape TOON compresses best: roughly 30–50% fewer tokens than equivalent JSON, leaving more context room for actual code.</p>
+      <div class="grid-2">
+        <div class="card accent-teal">
+          <h4>Where it's used</h4>
+          <ul><li>The repo map — serialized once, cached, re-injected every turn.</li><li>Tool query results — grep hits, caller lists, file listings.</li></ul>
+        </div>
+        <div class="card accent-amber">
+          <h4>Where it's not</h4>
+          <ul><li>The full index itself — the model never reads it directly.</li><li>Tool-call arguments — NIM's function-calling still expects JSON.</li><li>Deeply nested/non-uniform data — TOON's advantage shrinks once data isn't tabular.</li></ul>
+        </div>
+      </div>
+      <p>TOON is used <strong>one-directionally</strong> — fed to the model, never asked of it. Reading TOON is free (the system serializes it); generating it reliably would require in-context examples, since TOON syntax has never appeared in a model's training data. Tool-call arguments stay JSON to match what NIM already expects.</p>
+    </section>
+
+    <!-- ============ PRINCIPLES / RULES ============ -->
+    <section id="principles">
+      <div class="eyebrow">// 02 — what governs every design decision</div>
+      <h2>Design principles &amp; guidelines</h2>
+      <p class="lede">A handful of rules recur throughout the system. They're not arbitrary — each one is the resolution of a specific tradeoff the project ran into.</p>
+
+      <ul class="rule-list" id="rules">
+        <li><b>Exact beats fuzzy, by default</b>Prefer deterministic, reproducible tools (grep, AST lookups, symbol index) over similarity search. The same query against the same repo must return the same answer every time.</li>
+        <li><b>Degrade gracefully, never jump to fuzzy</b>When the ideal path fails, step down one tier at a time (regex → raw grep → embeddings). A parser failure is not, by itself, a reason to guess — it's a reason to fall back to something else exact.</li>
+        <li><b>Degradation is per-subtree</b>One file that fails to parse should never demote the whole repository to a lower tier. Failures are isolated to the smallest unit possible.</li>
+        <li><b>Nothing is trusted before the sandbox</b>Every upload is checked for zip bombs, path traversal, and entry-count abuse before extraction ever touches the filesystem.</li>
+        <li><b>No single extraction path for every format</b>ZIP, TAR, and RAR are different enough (streamable vs. not, selective vs. full unpack) that forcing one generic unpacker would be worse than three purpose-built ones that converge on the same output shape.</li>
+        <li><b>Context formatting and storage formatting are different concerns</b>TOON exists only at the model-facing boundary. Storage stays in whatever's efficient for the machine (SQLite, plain files); only what a model actually reads gets token-optimized.</li>
+        <li><b>Format transformation is one-directional where reliability matters</b>The model reads TOON but is never asked to write it, since generation reliability and JSON-schema tool-calling both matter more than saving tokens on the way out.</li>
+        <li><b>Vector search is opt-in, not a safety net</b>Embeddings are reserved for genuinely fuzzy, natural-language questions — never used to paper over a parsing or indexing failure.</li>
+      </ul>
+    </section>
+
+    <!-- ============ DEPLOYMENT WORKFLOW ============ -->
+    <section id="deployment">
+      <div class="eyebrow">// 03 — getting it running in production</div>
+      <h2>Deployment workflow</h2>
+      <p class="lede">Single EC2 instance, Docker Compose for the backend, an Elastic IP for a stable address. The workflow below is the exact sequence used to stand this up from a blank Ubuntu box.</p>
+
+      <ol class="steps" id="deploy-steps">
+        <li><strong>Launch the instance</strong>Ubuntu EC2 instance (Free Tier eligible), with SSH (22), HTTP (80), and the app's own port (8765) opened in the security group's inbound rules.</li>
+        <li><strong>Allocate and associate an Elastic IP</strong>So the public address survives instance stops/restarts instead of changing every time.</li>
+        <li><strong>Connect over SSH</strong><code>ssh -i your-key.pem ubuntu@&lt;elastic-ip&gt;</code></li>
+        <li><strong>Install dependencies</strong>Docker and Docker Compose, then clone the project repository onto the instance.</li>
+        <li><strong>Configure environment variables</strong>Place a <code>.env</code> file in the project root with the required secrets (e.g. <code>NVIDIA_API_KEY</code>), and confirm Compose reads it with <code>docker compose config</code>.</li>
+        <li><strong>Build and start the app service</strong><code>docker compose up -d --build app</code> — builds the image and starts the backend container.</li>
+        <li><strong>Build the compiler image separately</strong>The sandboxed-execution image is <code>profiles: ["build-only"]</code>, so it must be built explicitly: <code>docker compose --profile build-only build compiler</code>. It's never started as a long-running container — <code>compiler_service.py</code> launches short-lived <code>docker run --rm</code> containers from it on demand.</li>
+        <li><strong>Verify</strong><code>docker ps</code> shows the app container running, <code>docker images</code> shows the compiler image built, and the app responds on port 8765 both locally (<code>curl localhost:8765</code>) and from the Elastic IP.</li>
+      </ol>
+
+      <h3 id="deploy-config">Configuration model</h3>
+      <p>Two independent environments hold configuration, and they don't automatically share values:</p>
+      <div class="grid-2">
+        <div class="card accent-blue">
+          <h4>Inside Docker</h4>
+          <p>Compose reads <code>.env</code> from the directory it's run in and injects variables into the container via the <code>environment:</code> block. This only affects processes running <em>inside</em> containers.</p>
+        </div>
+        <div class="card accent-amber">
+          <h4>On the host shell</h4>
+          <p>A process started directly on the EC2 host (e.g. a manually-run <code>flask run</code>) only sees variables exported into <em>that</em> shell — via <code>export</code>, <code>~/.bashrc</code>, or similar. It never automatically reads Docker's <code>.env</code>.</p>
+        </div>
+      </div>
+      <p>The practical rule: decide once whether the app is served by the Docker container or by a manually-run process, and keep configuration consistent with that choice — running both at once is what causes the port conflicts and "it works for me but not for anyone else" symptoms covered in the runbook below.</p>
+    </section>
+
+    <!-- ============ RUNBOOK ============ -->
+    <section id="runbook">
+      <div class="eyebrow">// 04 — real issues hit during this deployment, and how they were diagnosed</div>
+      <h2>Troubleshooting runbook</h2>
+      <p class="lede">Four distinct issues came up while getting this live for other users — none of them related to each other, despite surfacing around the same time.</p>
+
+      <div class="runbook" id="issue-env">
+        <div class="runbook-head"><span class="sym" style="background:var(--amber-dim); color:var(--amber);">①</span><h4>Frontend says "NVIDIA_API_KEY is not set" even though <code>.env</code> is correct</h4></div>
+        <div class="runbook-body">
+          <div class="label">Symptom</div>
+          <p>Docker containers can see the key fine (<code>docker compose config</code> shows it), but the Flask process serving the frontend reports it's missing.</p>
+          <div class="label">Root cause</div>
+          <p>The Flask app was started directly on the host (<code>flask run --host=0.0.0.0 --port=8765</code>), not inside Docker. It reads <code>os.environ.get("NVIDIA_API_KEY")</code> directly — no <code>load_dotenv()</code> anywhere — so it only sees variables exported in its own shell. Docker Compose's <code>.env</code> handling has zero effect on a process running outside any container.</p>
+          <div class="label">Fix</div>
+          <p>Export the variable into the host shell permanently: <code>echo 'export NVIDIA_API_KEY="key"' >> ~/.bashrc</code>, then <code>source ~/.bashrc</code>. Every future SSH session picks it up automatically before Flask starts. (Longer-term: add <code>load_dotenv()</code> to the app, or containerize the Flask process too so it shares Docker's env handling.)</p>
+        </div>
+      </div>
+
+      <div class="runbook" id="issue-image">
+        <div class="runbook-head"><span class="sym" style="background:var(--coral-dim); color:var(--coral);">②</span><h4>Compile feature fails: "repository does not exist or may require docker login"</h4></div>
+        <div class="runbook-body">
+          <div class="label">Symptom</div>
+          <p>A user triggering the code-compile feature in the browser sees a Docker error about needing to log in to a repository.</p>
+          <div class="label">Root cause</div>
+          <p>The compiler image (<code>context-engine-compiler:latest</code>) is marked <code>profiles: ["build-only"]</code>, so it's skipped by <code>docker compose up -d --build app</code>. When <code>compiler_service.py</code> tries <code>docker run context-engine-compiler:latest</code> and the image doesn't exist locally, Docker falls back to pulling it from Docker Hub — where no such public repo exists, producing a misleading "may require docker login" message. It's not actually an authentication problem.</p>
+          <div class="label">Fix</div>
+          <p><code>docker compose --profile build-only build compiler</code> — builds and tags the image locally so <code>docker run</code> never needs to reach Docker Hub. Confirm with <code>docker images | grep context-engine-compiler</code>.</p>
+        </div>
+      </div>
+
+      <div class="runbook" id="issue-disk">
+        <div class="runbook-head"><span class="sym" style="background:var(--red-dim); color:var(--red);">③</span><h4>Build fails: "no space left on device"</h4></div>
+        <div class="runbook-body">
+          <div class="label">Symptom</div>
+          <p>The compiler image build fails partway through, while unpacking a large layer (e.g. the JDK).</p>
+          <div class="label">Root cause</div>
+          <p>The EC2 root volume is full. Free-Tier default volumes are often 8GB, and a multi-language compiler image (JDK + Go + Rust + Node + PHP + Ruby + Mono) plus Docker's layer cache adds up fast.</p>
+          <div class="label">Fix</div>
+          <p>Check with <code>df -h /</code>. Free space immediately with <code>docker system prune -a</code> (removes unused images/containers/cache). If still tight, resize the EBS volume in the AWS console and extend the filesystem on the instance with <code>growpart</code> / <code>resize2fs</code> (check device names with <code>lsblk</code> first).</p>
+        </div>
+      </div>
+
+      <div class="runbook" id="issue-port">
+        <div class="runbook-head"><span class="sym" style="background:var(--blue-dim); color:var(--blue);">④</span><h4>App container fails to start: "address already in use" on port 8765</h4></div>
+        <div class="runbook-body">
+          <div class="label">Symptom</div>
+          <p><code>docker compose up -d --build app</code> fails to bind port 8765.</p>
+          <div class="label">Root cause</div>
+          <p>Two processes were trying to serve on the same port at once — a manually-run <code>flask run --port=8765</code> from earlier setup, and the Dockerized <code>app</code> service (gunicorn) trying to bind the same port.</p>
+          <div class="label">Fix</div>
+          <p>Identify the conflicting process with <code>sudo lsof -i :8765</code> or <code>sudo ss -tulpn | grep 8765</code>, then decide on <em>one</em> serving process going forward. Since the Dockerfile already runs gunicorn for production, the manual <code>flask run</code> step was retired in favor of always using the Docker container.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LESSONS ============ -->
+    <section id="lessons">
+      <div class="eyebrow">// 05 — takeaways</div>
+      <h2>Lessons learned</h2>
+      <div class="grid-2">
+        <div class="card accent-teal">
+          <h4>Architecture</h4>
+          <p>Exact, deterministic retrieval scales further than it first seems for code — vector search's real value is narrower than its reputation suggests once a structural index exists.</p>
+        </div>
+        <div class="card accent-blue">
+          <h4>Deployment</h4>
+          <p>"It works on my machine" for a multi-process app almost always means two environments (host shell vs. container) silently diverged. Config, ports, and build steps need one clearly-owned path, not two that happen to both work sometimes.</p>
+        </div>
+      </div>
+      <p class="quote">Every deployment issue above looked like an AWS problem at first glance. Only one of the four (disk space) actually was — the rest were ordinary config and process-management issues that would have happened on any server.</p>
+    </section>
+
+  </main>
+</div>
+<footer>project-code-auditor · master project reference (overview + full pipeline) · Dopove internship</footer>
+</body>
+</html>
